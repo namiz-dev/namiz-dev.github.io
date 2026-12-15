@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nami VPN Internet — សេវាកម្មអ៊ីនធឺណិត VPN ល្បឿនលឿន</title>
+  <!-- ទាញយក Tailwind CSS និងពុម្ពអក្សរខ្មែរ Kantumruy Pro / Battambang -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            khmer: ['"Kantumruy Pro"', '"Battambang"', 'sans-serif'],
+            num: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0b0f17',
+            cyberCyan: '#00e5ff',
+            cyberGold: '#ffd700',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ការកំណត់រចនាបថផ្ទៃងងឹត និងកាតកញ្ចក់ថ្លា */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: #0b0f17;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(0, 229, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 14%, rgba(255, 215, 0, 0.11), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(0, 229, 255, 0.08), transparent 48%);
+      color: #f8fafc;
+      font-family: 'Kantumruy Pro', 'Battambang', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-card-highlight {
+      background: linear-gradient(155deg, rgba(0, 229, 255, 0.12), rgba(17, 24, 39, 0.85) 55%, rgba(255, 215, 0, 0.08));
+      border: 1px solid rgba(0, 229, 255, 0.32);
+    }
+
+    .cyan-glow {
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.25);
+    }
+
+    .gold-glow {
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.22);
+    }
+
+    .num-tabular {
+      font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* លាក់ Scrollbar សម្រាប់របារជ្រើសរើសបណ្ដាញលើអេក្រង់តូច */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyberCyan selection:text-slate-950 pb-12">
+
+  <!-- ប្រអប់ជូនដំណឹង (Toast Notification) ជំនួស alert() -->
+  <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200 px-4 py-3 rounded-2xl bg-slate-900/95 border border-cyberCyan/50 text-cyberCyan text-sm font-bold shadow-2xl flex items-center gap-2 whitespace-nowrap">
+    <span id="toastText">ជោគជ័យ</span>
+  </div>
+
+  <!-- គ្រោងទំព័រមេ (Mobile-First Container) -->
+  <div class="max-w-xl md:max-w-3xl mx-auto px-4 pt-4 sm:pt-6 space-y-5">
+
+    <!-- ១. ផ្នែកក្បាលទំព័រ (Header & Brand Identity) -->
+    <header class="glass-card glass-card-highlight rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+      <!-- របារស្ថានភាពខាងលើ និងប៊ូតុង Admin -->
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>ដំណើរការ 24/7 • VIP Server</span>
+        </div>
+
+        <button
+          type="button"
+          id="openAdminBtn"
+          aria-label="បើកផ្ទាំងគ្រប់គ្រង Admin"
+          class="p-2.5 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-cyberCyan active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold"
+        >
+          <svg class="w-4 h-4 text-cyberGold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Admin</span>
+        </button>
+      </div>
+
+      <!-- Logo, ឈ្មោះហាង និងសញ្ញាធីក Verified -->
+      <div class="flex items-center gap-4">
+        <div id="shopLogoContainer" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-cyberCyan/20 via-slate-900 to-cyberGold/20 border border-cyberCyan/45 flex items-center justify-center shrink-0 overflow-hidden cyan-glow">
+          <!-- រូប Logo ដើម (SVG ខែល និងផ្លេកបន្ទោរ) -->
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="shopTitleDisplay" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate">
+              Nami VPN Internet
+            </h1>
+            <!-- សញ្ញាធីក Verified ពណ៌ខៀវ/Cyan -->
+            <span title="ហាងផ្លូវការ" class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-tr from-sky-500 to-cyberCyan text-slate-950 shrink-0 shadow-md">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
+          </div>
+          <p id="shopSubtitleDisplay" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+            សេវាកម្មអ៊ីនធឺណិត VPN ល្បឿនលឿន តម្លៃសមរម្យ
+          </p>
+        </div>
+      </div>
+
+      <!-- របារព័ត៌មានរហ័សខាងក្រោម Header -->
+      <div class="mt-4 pt-3.5 border-t border-white/10 grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-xl bg-slate-950/60 py-2 px-1.5 border border-white/5">
+          <div class="text-xs sm:text-sm font-extrabold text-cyberCyan">Unlimited</div>
+          <div class="text-[11px] text-slate-400">គ្មានដែនកំណត់</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 py-2 px-1.5 border border-white/5">
+          <div class="text-xs sm:text-sm font-extrabold text-cyberGold num-tabular">Low Ping</div>
+          <div class="text-[11px] text-slate-400">លេងហ្គេមរលូន</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 py-2 px-1.5 border border-white/5">
+          <div class="text-xs sm:text-sm font-extrabold text-emerald-400">All Devices</div>
+          <div class="text-[11px] text-slate-400">iOS • Android • PC</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ២. ផ្ទាំងជ្រើសរើសបណ្ដាញទូរស័ព្ទ (Carrier Tabs) -->
+    <section aria-label="ជ្រើសរើសប្រព័ន្ធទូរស័ព្ទ">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <h2 class="text-sm sm:text-base font-bold text-slate-200">ជ្រើសរើសប្រព័ន្ធបណ្ដាញ</h2>
+        <span class="text-xs text-slate-400" id="packageCountBadge">៦ កញ្ចប់</span>
+      </div>
+
+      <div class="glass-card rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
+        <button
+          type="button"
+          data-carrier="all"
+          class="carrier-tab py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-cyberCyan text-slate-950 shadow-lg"
+        >
+          <span>ទាំងអស់</span>
+        </button>
+
+        <button
+          type="button"
+          data-carrier="Metfone"
+          class="carrier-tab py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-slate-300 hover:bg-white/5"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+          <span>Metfone</span>
+        </button>
+
+        <button
+          type="button"
+          data-carrier="Cellcard"
+          class="carrier-tab py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-slate-300 hover:bg-white/5"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span>Cellcard</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ៣. បញ្ជីកញ្ចប់តម្លៃ (Packages Grid) -->
+    <section id="packagesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="កញ្ចប់ VPN">
+      <!-- កាតកញ្ចប់នីមួយៗនឹងត្រូវបង្ហាញដោយ JavaScript -->
+    </section>
+
+    <!-- ៤. ផ្នែកបាតទំព័រ (Footer & Quick Support) -->
+    <footer class="glass-card rounded-3xl p-5 text-center space-y-3">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyberGold/15 border border-cyberGold/35 text-cyberGold text-xs font-bold">
+        <span>⚡ ជំនួយការបច្ចេកទេស 24/7 Support</span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300">
+        ត្រូវការជំនួយ ឬសាកសួរព័ត៌មានបន្ថែម សូមទាក់ទងមកកាន់ Telegram ផ្លូវការ៖
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <a
+          id="footerTgLink"
+          href="https://t.me/sovannhai1"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-cyberCyan text-slate-950 font-extrabold text-sm hover:opacity-95 active:scale-95 transition cyan-glow"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span id="footerTgHandle">@sovannhai1</span>
+        </a>
+        <button
+          type="button"
+          id="copyTgHandleBtn"
+          class="px-4 py-3 rounded-2xl bg-slate-900 border border-white/15 text-slate-200 hover:text-cyberCyan text-sm font-bold active:scale-95 transition"
+        >
+          ចម្លងឈ្មោះ
+        </button>
+      </div>
+      <div class="pt-2 text-[11px] text-slate-500">
+        © 2026 <span id="footerShopName">Nami VPN Internet</span> • រក្សាសិទ្ធិគ្រប់យ៉ាង
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       ផ្ទាំងបញ្ជាទិញ (Order Modal & Telegram Routing)
+  ========================================================== -->
+  <div id="orderModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4" aria-hidden="true">
+    <div class="glass-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border-t sm:border border-cyberCyan/40 space-y-4 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-cyberCyan uppercase tracking-wider">បញ្ជាក់ការបញ្ជាទិញ</span>
+          <h3 class="text-lg font-extrabold text-white">ព័ត៌មានកញ្ចប់ដែលបានជ្រើស</h3>
+        </div>
+        <button type="button" id="closeOrderModalBtn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- សង្ខេបកញ្ចប់ដែលបានជ្រើស -->
+      <div id="orderSummaryCard" class="rounded-2xl bg-slate-950/80 border border-white/10 p-4 space-y-2.5">
+        <!-- បំពេញដោយ JavaScript -->
+      </div>
+
+      <!-- ជ្រើសរើសប្រភេទឧបករណ៍ -->
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-2">ជ្រើសរើសប្រភេទឧបករណ៍របស់អ្នក</label>
+        <div class="grid grid-cols-3 gap-2" id="deviceSelector">
+          <button type="button" data-device="Android" class="device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-cyberCyan bg-cyberCyan/20 text-cyberCyan transition">
+            🤖 Android
+          </button>
+          <button type="button" data-device="iOS" class="device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-white/10 bg-slate-900/80 text-slate-300 transition">
+             iOS
+          </button>
+          <button type="button" data-device="PC" class="device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-white/10 bg-slate-900/80 text-slate-300 transition">
+            💻 PC
+          </button>
+        </div>
+      </div>
+
+      <!-- ប្រអប់បញ្ចូលលេខទូរស័ព្ទ ឬកំណត់សម្គាល់ (ស្រេចចិត្ត) -->
+      <div>
+        <label for="customerNoteInput" class="block text-xs font-bold text-slate-300 mb-1.5">
+          លេខទូរស័ព្ទ ឬកំណត់សម្គាល់ (ស្រេចចិត្ត)
+        </label>
+        <input
+          type="text"
+          id="customerNoteInput"
+          placeholder="ឧ. 097XXXXXXX ឬ ចង់បាន Server សិង្ហបុរី..."
+          class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-white/15 focus:border-cyberCyan focus:outline-none text-sm text-white placeholder-slate-500"
+        />
+      </div>
+
+      <!-- ប៊ូតុងផ្ញើទៅ Telegram និងចម្លងព័ត៌មាន -->
+      <div class="space-y-2.5 pt-1">
+        <a
+          id="confirmTelegramOrderBtn"
+          href="https://t.me/sovannhai1"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-cyberCyan text-slate-950 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg cyan-glow active:scale-98 transition"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+          <span>បញ្ជាទិញតាម Telegram</span>
+        </a>
+
+        <button
+          type="button"
+          id="copyOrderDetailsBtn"
+          class="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-cyberGold/35 text-cyberGold font-bold text-sm flex items-center justify-center gap-2 active:scale-98 transition"
+        >
+          <span>📋 ចម្លងព័ត៌មានបញ្ជាទិញ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ផ្ទាំងគ្រប់គ្រង Admin (Key-Protected Admin Panel)
+  ========================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4" aria-hidden="true">
+    <div class="glass-card w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border-t sm:border border-cyberGold/40 space-y-4 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="adminModalTitle" class="text-lg font-extrabold text-white flex items-center gap-2">
+          <span>🔐 ចូលប្រព័ន្ធគ្រប់គ្រង Admin</span>
+        </h3>
+        <button type="button" id="closeAdminModalBtn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- ផ្នែកទី ១៖ បញ្ចូលលេខកូដសម្ងាត់ Admin PIN/Key -->
+      <div id="adminLoginSection" class="space-y-3">
+        <p class="text-xs sm:text-sm text-slate-300">
+          សូមបញ្ចូលលេខកូដសម្ងាត់ Admin ដើម្បីកែប្រែព័ត៌មានហាង Logo និងតម្លៃកញ្ចប់។
+        </p>
+        <div>
+          <label for="adminPinInput" class="block text-xs font-bold text-slate-300 mb-1.5">
+            លេខកូដសម្ងាត់ (Admin Key)
+          </label>
+          <input
+            type="password"
+            id="adminPinInput"
+            placeholder="បញ្ចូលលេខកូដសម្ងាត់..."
+            class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-white/15 focus:border-cyberGold focus:outline-none text-sm text-white"
+          />
+          <p id="adminPinError" class="text-xs text-rose-400 font-semibold mt-1.5 min-h-[16px]"></p>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 bg-slate-950/60 px-3 py-2 rounded-xl border border-white/5">
+          <span>លេខកូដសម្ងាត់ដើម៖</span>
+          <code class="text-cyberGold font-bold">nami123</code>
+        </div>
+        <button
+          type="button"
+          id="unlockAdminBtn"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-cyberGold text-slate-950 font-extrabold text-sm shadow-lg gold-glow active:scale-98 transition"
+        >
+          ដោះសោចូល Admin
+        </button>
+      </div>
+
+      <!-- ផ្នែកទី ២៖ ផ្ទាំងកែប្រែទិន្នន័យ (បង្ហាញក្រោយដោះសោ) -->
+      <div id="adminDashboardSection" class="hidden space-y-5">
+        <!-- ការកំណត់ទូទៅរបស់ហាង -->
+        <div class="rounded-2xl bg-slate-950/75 border border-white/10 p-4 space-y-3">
+          <h4 class="text-sm font-extrabold text-cyberCyan">១. ការកំណត់ព័ត៌មានហាង</h4>
+
+          <div>
+            <label for="adminShopNameInput" class="block text-xs font-bold text-slate-300 mb-1">ឈ្មោះហាង</label>
+            <input type="text" id="adminShopNameInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white focus:border-cyberCyan focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="adminSubtitleInput" class="block text-xs font-bold text-slate-300 mb-1">ពាក្យស្លោកហាង</label>
+            <input type="text" id="adminSubtitleInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white focus:border-cyberCyan focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="adminTgInput" class="block text-xs font-bold text-slate-300 mb-1">ឈ្មោះគណនី Telegram (គ្មានសញ្ញា @)</label>
+            <input type="text" id="adminTgInput" placeholder="sovannhai1" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white focus:border-cyberCyan focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">រូបភាព Logo (URL ឬ Upload រូបភាព)</label>
+            <div class="flex gap-2 mb-2">
+              <label for="adminLogoFileInput" class="flex-1 py-2.5 px-3 rounded-xl bg-cyberCyan/15 border border-dashed border-cyberCyan/50 text-cyberCyan text-xs font-bold text-center cursor-pointer hover:bg-cyberCyan/20 transition">
+                🖼️ Upload រូបភាព Logo
+              </label>
+              <input type="file" id="adminLogoFileInput" accept="image/*" class="hidden" />
+              <button type="button" id="resetDefaultLogoBtn" class="py-2.5 px-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">
+                Logo ដើម
+              </button>
+            </div>
+            <input type="text" id="adminLogoUrlInput" placeholder="ឬបិទភ្ជាប់ Link រូបភាព Logo..." class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-xs text-white focus:border-cyberCyan focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="adminNewPinInput" class="block text-xs font-bold text-slate-300 mb-1">ប្ដូរលេខកូដសម្ងាត់ Admin ថ្មី</label>
+            <input type="text" id="adminNewPinInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white focus:border-cyberCyan focus:outline-none" />
+          </div>
+
+          <button type="button" id="saveShopSettingsBtn" class="w-full py-3 rounded-xl bg-cyberCyan text-slate-950 font-extrabold text-sm hover:opacity-95 transition">
+            💾 រក្សាទុកព័ត៌មានហាង
+          </button>
+        </div>
+
+        <!-- បន្ថែមកញ្ចប់ថ្មី -->
+        <div class="rounded-2xl bg-slate-950/75 border border-white/10 p-4 space-y-3">
+          <h4 class="text-sm font-extrabold text-cyberGold">២. បន្ថែមកញ្ចប់ VPN ថ្មី</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">ប្រព័ន្ធ</label>
+              <select id="newPkgCarrier" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white">
+                <option value="Metfone">Metfone (មិត្តហ្វូន)</option>
+                <option value="Cellcard">Cellcard (សែលកាត)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">រយៈពេល</label>
+              <input type="text" id="newPkgDuration" placeholder="ឧ. 30 ថ្ងៃ / 1 ខែ" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">តម្លៃ ($)</label>
+              <input type="text" id="newPkgPrice" placeholder="ឧ. $3.50" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">ស្លាកពិសេស (Badge)</label>
+              <input type="text" id="newPkgTag" placeholder="ឧ. VIP / ពេញនិយម" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">លក្ខណៈពិសេស (បំបែកដោយសញ្ញាក្បៀស ,)</label>
+            <input type="text" id="newPkgFeatures" placeholder="ល្បឿនលឿន, គ្មានដែនកំណត់, ជំនួយ 24/7" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white" />
+          </div>
+          <button type="button" id="addPackageBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-cyberGold text-slate-950 font-extrabold text-sm">
+            ➕ បន្ថែមកញ្ចប់នេះ
+          </button>
+        </div>
+
+        <!-- គ្រប់គ្រងកញ្ចប់ដែលមានស្រាប់ -->
+        <div class="rounded-2xl bg-slate-950/75 border border-white/10 p-4 space-y-3">
+          <h4 class="text-sm font-extrabold text-white">៣. កែប្រែ / បិទបើកស្តុកកញ្ចប់</h4>
+          <div id="adminPackagesList" class="space-y-3">
+            <!-- បញ្ជីកញ្ចប់សម្រាប់កែប្រែ -->
+          </div>
+        </div>
+
+        <!-- ប៊ូតុង Export HTML និង Reset Default -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="exportHtmlBtn" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyberCyan/35 text-cyberCyan text-xs font-extrabold transition">
+            📋 ចម្លងកូដ HTML
+          </button>
+          <button type="button" id="resetAllDefaultBtn" class="py-3 px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/35 text-rose-300 text-xs font-extrabold transition">
+            ↺ កំណត់ដើមវិញ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // ១. ទិន្នន័យដើម (Default Storefront State)
+      // =========================================================================
+      const STORAGE_KEY = 'nami_vpn_storefront_v2';
+
+      const DEFAULT_SVG_LOGO = `
+        <svg class="w-11 h-11 sm:w-12 sm:h-12 text-cyberCyan drop-shadow-[0_0_10px_rgba(0,229,255,0.75)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 6L52 14V30C52 43.5 43.4 54.6 32 58C20.6 54.6 12 43.5 12 30V14L32 6Z" fill="url(#shieldGrad)" stroke="#00e5ff" stroke-width="2.5"/>
+          <path d="M35 18L22 34H32L29 46L42 30H32L35 18Z" fill="#ffd700" stroke="#fff7ed" stroke-width="1"/>
+          <defs>
+            <linearGradient id="shieldGrad" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#00e5ff" stop-opacity="0.32"/>
+              <stop offset="1" stop-color="#0f172a" stop-opacity="0.9"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      `;
+
+      const DEFAULT_STATE = {
+        shopName: 'Nami VPN Internet',
+        shopSubtitle: 'សេវាកម្មអ៊ីនធឺណិត VPN ល្បឿនលឿន តម្លៃសមរម្យ',
+        telegramUsername: 'sovannhai1',
+        logoUrl: '', // ទទេ = ប្រើ DEFAULT_SVG_LOGO
+        adminPin: 'nami123',
+        packages: [
+          {
+            id: 'mf-7d',
+            carrier: 'Metfone',
+            duration: '7 ថ្ងៃ',
+            price: '$1.00',
+            tag: 'សាកល្បង',
+            inStock: true,
+            popular: false,
+            features: ['ល្បឿនលឿន គ្មានដែនកំណត់', 'មើល YouTube / TikTok រលូន', 'លេងហ្គេម Ping ទាប']
+          },
+          {
+            id: 'mf-15d',
+            carrier: 'Metfone',
+            duration: '15 ថ្ងៃ',
+            price: '$2.00',
+            tag: 'ស្ថិរភាពខ្ពស់',
+            inStock: true,
+            popular: false,
+            features: ['ល្បឿនលឿន មានស្ថិរភាព', 'Ping ថេរសម្រាប់ហ្គេមអនឡាញ', 'ជំនួយការបច្ចេកទេស 24/7']
+          },
+          {
+            id: 'mf-30d',
+            carrier: 'Metfone',
+            duration: '1 ខែ',
+            price: '$3.50',
+            tag: 'ពេញនិយម • VIP',
+            inStock: true,
+            popular: true,
+            features: ['VIP Server ល្បឿនលឿនបំផុត', 'ប្រើបានពេញ ៣០ ថ្ងៃ (សន្សំសំចៃ)', 'គាំទ្រ iOS, Android និង PC']
+          },
+          {
+            id: 'cc-7d',
+            carrier: 'Cellcard',
+            duration: '7 ថ្ងៃ',
+            price: '$1.00',
+            tag: 'សាកល្បង',
+            inStock: true,
+            popular: false,
+            features: ['ល្បឿនលឿន គ្មានដែនកំណត់', 'មើល YouTube / TikTok រលូន', 'លេងហ្គេម Ping ទាប']
+          },
+          {
+            id: 'cc-15d',
+            carrier: 'Cellcard',
+            duration: '15 ថ្ងៃ',
+            price: '$2.00',
+            tag: 'ស្ថិរភាពខ្ពស់',
+            inStock: true,
+            popular: false,
+            features: ['ល្បឿនលឿន មានស្ថិរភាព', 'Ping ថេរសម្រាប់ហ្គេមអនឡាញ', 'ជំនួយការបច្ចេកទេស 24/7']
+          },
+          {
+            id: 'cc-30d',
+            carrier: 'Cellcard',
+            duration: '1 ខែ',
+            price: '$3.50',
+            tag: 'ពេញនិយម • VIP',
+            inStock: true,
+            popular: true,
+            features: ['VIP Server ល្បឿនលឿនបំផុត', 'ប្រើបានពេញ ៣០ ថ្ងៃ (សន្សំសំចៃ)', 'គាំទ្រ iOS, Android និង PC']
+          }
+        ]
+      };
+
+      // =========================================================================
+      // ២. គ្រប់គ្រង State និង LocalStorage
+      // =========================================================================
+      function cloneObj(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneObj(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return {
+            ...cloneObj(DEFAULT_STATE),
+            ...parsed,
+            packages: Array.isArray(parsed.packages) ? parsed.packages : cloneObj(DEFAULT_STATE.packages)
+          };
+        } catch (err) {
+          return cloneObj(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (err) {
+          showToast('⚠️ ទំហំទិន្នន័យធំពេក មិនអាចរក្សាទុកក្នុង Browser បាន');
+          return false;
+        }
+      }
+
+      let state = loadState();
+      let selectedCarrierFilter = 'all';
+      let activeOrderPkg = null;
+      let selectedDevice = 'Android';
+      let isAdminUnlocked = false;
+
+      // =========================================================================
+      // ៣. មុខងារជំនួយ (Toast, Escape HTML, Clipboard)
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        const txt = document.getElementById('toastText');
+        txt.textContent = msg;
+        box.classList.remove('opacity-0', 'translate-y-3');
+        box.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.remove('opacity-100', 'translate-y-0');
+          box.classList.add('opacity-0', 'translate-y-3');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function copyToClipboard(text, successMsg) {
+        const tempArea = document.createElement('textarea');
+        tempArea.value = text;
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        tempArea.setSelectionRange(0, text.length);
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || '✓ បានចម្លងរួចរាល់');
+        } catch (err) {
+          showToast('⚠️ មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានទេ');
+        }
+        document.body.removeChild(tempArea);
+      }
+
+      // =========================================================================
+      // ៤. បង្ហាញទិន្នន័យលើទំព័រ (Header, Carrier Tabs, Packages, Footer)
+      // =========================================================================
+      function renderShopBranding() {
+        document.title = `${state.shopName} — សេវាកម្មអ៊ីនធឺណិត VPN ល្បឿនលឿន`;
+        document.getElementById('shopTitleDisplay').textContent = state.shopName;
+        document.getElementById('shopSubtitleDisplay').textContent = state.shopSubtitle;
+        document.getElementById('footerShopName').textContent = state.shopName;
+
+        const cleanTg = state.telegramUsername.replace(/^@+/, '') || 'sovannhai1';
+        document.getElementById('footerTgHandle').textContent = `@${cleanTg}`;
+        document.getElementById('footerTgLink').href = `https://t.me/${cleanTg}`;
+
+        const logoContainer = document.getElementById('shopLogoContainer');
+        if (state.logoUrl && state.logoUrl.trim() !== '') {
+          logoContainer.innerHTML = `<img src="${escapeHtml(state.logoUrl)}" alt="${escapeHtml(state.shopName)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=\`${DEFAULT_SVG_LOGO.replace(/"/g, '&quot;')}\`" />`;
+        } else {
+          logoContainer.innerHTML = DEFAULT_SVG_LOGO;
+        }
+      }
+
+      function renderPackages() {
+        const container = document.getElementById('packagesContainer');
+        const filtered = selectedCarrierFilter === 'all'
+          ? state.packages
+          : state.packages.filter((p) => p.carrier.toLowerCase() === selectedCarrierFilter.toLowerCase());
+
+        document.getElementById('packageCountBadge').textContent = `${filtered.length} កញ្ចប់`;
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full glass-card rounded-3xl p-8 text-center text-slate-400 text-sm">
+              មិនទាន់មានកញ្ចប់សម្រាប់ប្រព័ន្ធនេះនៅឡើយទេ។
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map((pkg) => {
+          const isMetfone = pkg.carrier.toLowerCase() === 'metfone';
+          const carrierBadgeClass = isMetfone
+            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+            : 'bg-amber-500/20 text-amber-300 border-amber-400/40';
+          const carrierKhmer = isMetfone ? 'Metfone • មិត្តហ្វូន' : 'Cellcard • សែលកាត';
+
+          const stockBadge = pkg.inStock
+            ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold">
+                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>មានក្នុងស្តុក
+               </span>`
+            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[11px] font-bold">
+                 <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>អស់ស្តុក
+               </span>`;
+
+          const cardBorderClass = pkg.popular
+            ? 'border-cyberGold/55 gold-glow'
+            : 'border-white/10 hover:border-cyberCyan/40';
+
+          const featuresHtml = (pkg.features || []).map((feat) => `
+            <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-300">
+              <span class="text-cyberCyan font-bold mt-0.5">✓</span>
+              <span>${escapeHtml(feat)}</span>
+            </li>
+          `).join('');
+
+          const orderBtnHtml = pkg.inStock
+            ? `<button type="button" data-order-id="${escapeHtml(pkg.id)}" class="order-now-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyberCyan to-teal-300 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg hover:opacity-95 active:scale-98 transition flex items-center justify-center gap-2">
+                 <span>🛒 ទិញឥឡូវនេះ</span>
+               </button>`
+            : `<button type="button" disabled class="w-full py-3.5 px-4 rounded-2xl bg-slate-800/80 text-slate-500 font-bold text-sm cursor-not-allowed border border-white/5">
+                 អស់ស្តុកបណ្ដោះអាសន្ន
+               </button>`;
+
+          return `
+            <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 border ${cardBorderClass} transition">
+              <div>
+                <!-- ជួរខាងលើ៖ ស្លាកបណ្ដាញ និងស្ថានភាពស្តុក -->
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${carrierBadgeClass}">
+                    ${carrierKhmer}
+                  </span>
+                  ${stockBadge}
+                </div>
+
+                <!-- ស្លាកពិសេស (ប្រសិនបើមាន) -->
+                ${pkg.tag ? `
+                  <div class="inline-block px-2.5 py-0.5 rounded-lg bg-cyberGold/15 border border-cyberGold/35 text-cyberGold text-[11px] font-extrabold mb-2">
+                    ★ ${escapeHtml(pkg.tag)}
+                  </div>
+                ` : ''}
+
+                <!-- រយៈពេល និងតម្លៃ -->
+                <div class="flex items-baseline justify-between gap-2">
+                  <h3 class="text-xl sm:text-2xl font-extrabold text-white">${escapeHtml(pkg.duration)}</h3>
+                  <div class="text-2xl sm:text-3xl font-extrabold text-cyberCyan num-tabular">${escapeHtml(pkg.price)}</div>
+                </div>
+
+                <!-- បញ្ជីអត្ថប្រយោជន៍ -->
+                <ul class="mt-3.5 pt-3.5 border-t border-white/10 space-y-2">
+                  ${featuresHtml}
+                </ul>
+              </div>
+
+              <!-- ប៊ូតុងបញ្ជាទិញ -->
+              <div class="pt-1">
+                ${orderBtnHtml}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        // ភ្ជាប់ព្រឹត្តិការណ៍ចុចប៊ូតុង 'ទិញឥឡូវនេះ'
+        container.querySelectorAll('.order-now-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pkgId = btn.getAttribute('data-order-id');
+            const found = state.packages.find((item) => item.id === pkgId);
+            if (found && found.inStock) openOrderModal(found);
+          });
+        });
+      }
+
+      // ការប្ដូរផ្ទាំងប្រព័ន្ធ (All / Metfone / Cellcard)
+      document.querySelectorAll('.carrier-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          selectedCarrierFilter = tab.getAttribute('data-carrier');
+          document.querySelectorAll('.carrier-tab').forEach((btn) => {
+            const active = btn.getAttribute('data-carrier') === selectedCarrierFilter;
+            if (active) {
+              btn.className = 'carrier-tab py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-cyberCyan text-slate-950 shadow-lg';
+            } else {
+              btn.className = 'carrier-tab py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-slate-300 hover:bg-white/5';
+            }
+          });
+          renderPackages();
+        });
+      });
+
+      // =========================================================================
+      // ៥. ផ្ទាំងបញ្ជាទិញ (Order Modal & Telegram Summary)
+      // =========================================================================
+      const orderModal = document.getElementById('orderModal');
+      const customerNoteInput = document.getElementById('customerNoteInput');
+
+      function buildOrderSummaryText() {
+        if (!activeOrderPkg) return '';
+        const note = customerNoteInput.value.trim();
+        const carrierName = activeOrderPkg.carrier === 'Metfone' ? 'Metfone (មិត្តហ្វូន)' : 'Cellcard (សែលកាត)';
+        const lines = [
+          `សួស្តី Admin ${state.shopName}! ខ្ញុំចង់បញ្ជាទិញកញ្ចប់ VPN៖`,
+          `• ប្រព័ន្ធ៖ ${carrierName}`,
+          `• កញ្ចប់៖ ${activeOrderPkg.duration}`,
+          `• តម្លៃ៖ ${activeOrderPkg.price}`,
+          `• ឧបករណ៍៖ ${selectedDevice}`,
+        ];
+        if (note) {
+          lines.push(`• កំណត់សម្គាល់/លេខទូរស័ព្ទ៖ ${note}`);
+        }
+        return lines.join('\n');
+      }
+
+      function updateTelegramOrderLink() {
+        const cleanTg = state.telegramUsername.replace(/^@+/, '') || 'sovannhai1';
+        const encodedText = encodeURIComponent(buildOrderSummaryText());
+        document.getElementById('confirmTelegramOrderBtn').href = `https://t.me/${cleanTg}?text=${encodedText}`;
+      }
+
+      function openOrderModal(pkg) {
+        activeOrderPkg = pkg;
+        const carrierName = pkg.carrier === 'Metfone' ? 'Metfone (មិត្តហ្វូន)' : 'Cellcard (សែលកាត)';
+        document.getElementById('orderSummaryCard').innerHTML = `
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="text-slate-400">ប្រព័ន្ធបណ្ដាញ</span>
+            <span class="font-extrabold text-white">${escapeHtml(carrierName)}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="text-slate-400">រយៈពេលកញ្ចប់</span>
+            <span class="font-extrabold text-cyberGold">${escapeHtml(pkg.duration)}</span>
+          </div>
+          <div class="flex items-center justify-between text-sm sm:text-base pt-2 border-t border-white/10">
+            <span class="text-slate-300 font-bold">តម្លៃត្រូវបង់</span>
+            <span class="font-extrabold text-cyberCyan text-xl num-tabular">${escapeHtml(pkg.price)}</span>
+          </div>
+        `;
+        updateTelegramOrderLink();
+        orderModal.classList.remove('hidden');
+        orderModal.classList.add('flex');
+      }
+
+      function closeOrderModal() {
+        orderModal.classList.add('hidden');
+        orderModal.classList.remove('flex');
+      }
+
+      document.getElementById('closeOrderModalBtn').addEventListener('click', closeOrderModal);
+      orderModal.addEventListener('click', (e) => {
+        if (e.target === orderModal) closeOrderModal();
+      });
+
+      document.querySelectorAll('.device-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedDevice = btn.getAttribute('data-device');
+          document.querySelectorAll('.device-btn').forEach((b) => {
+            const active = b.getAttribute('data-device') === selectedDevice;
+            b.className = active
+              ? 'device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-cyberCyan bg-cyberCyan/20 text-cyberCyan transition'
+              : 'device-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border border-white/10 bg-slate-900/80 text-slate-300 transition';
+          });
+          updateTelegramOrderLink();
+        });
+      });
+
+      customerNoteInput.addEventListener('input', updateTelegramOrderLink);
+
+      document.getElementById('copyOrderDetailsBtn').addEventListener('click', () => {
+        copyToClipboard(buildOrderSummaryText(), '✓ បានចម្លងព័ត៌មានបញ្ជាទិញរួចរាល់');
+      });
+
+      document.getElementById('copyTgHandleBtn').addEventListener('click', () => {
+        const cleanTg = state.telegramUsername.replace(/^@+/, '') || 'sovannhai1';
+        copyToClipboard(`@${cleanTg}`, `✓ បានចម្លង @${cleanTg} រួចរាល់`);
+      });
+
+      // =========================================================================
+      // ៦. ផ្ទាំងគ្រប់គ្រង Admin (Key-Protected + LocalStorage Persistence)
+      // =========================================================================
+      const adminModal = document.getElementById('adminModal');
+      const adminLoginSection = document.getElementById('adminLoginSection');
+      const adminDashboardSection = document.getElementById('adminDashboardSection');
+      const adminPinInput = document.getElementById('adminPinInput');
+      const adminPinError = document.getElementById('adminPinError');
+
+      function openAdminModal() {
+        adminPinError.textContent = '';
+        if (isAdminUnlocked) {
+          showAdminDashboard();
+        } else {
+          adminPinInput.value = '';
+          adminLoginSection.classList.remove('hidden');
+          adminDashboardSection.classList.add('hidden');
+          document.getElementById('adminModalTitle').innerHTML = '<span>🔐 ចូលប្រព័ន្ធគ្រប់គ្រង Admin</span>';
+        }
+        adminModal.classList.remove('hidden');
+        adminModal.classList.add('flex');
+      }
+
+      function closeAdminModal() {
+        adminModal.classList.add('hidden');
+        adminModal.classList.remove('flex');
+      }
+
+      function showAdminDashboard() {
+        adminLoginSection.classList.add('hidden');
+        adminDashboardSection.classList.remove('hidden');
+        document.getElementById('adminModalTitle').innerHTML = '<span>⚙️ គ្រប់គ្រងហាង & កញ្ចប់ VPN</span>';
+
+        document.getElementById('adminShopNameInput').value = state.shopName;
+        document.getElementById('adminSubtitleInput').value = state.shopSubtitle;
+        document.getElementById('adminTgInput').value = state.telegramUsername;
+        document.getElementById('adminLogoUrlInput').value = state.logoUrl.startsWith('data:') ? '' : state.logoUrl;
+        document.getElementById('adminNewPinInput').value = state.adminPin;
+
+        renderAdminPackagesList();
+      }
+
+      function renderAdminPackagesList() {
+        const listEl = document.getElementById('adminPackagesList');
+        listEl.innerHTML = state.packages.map((pkg, index) => `
+          <div class="rounded-xl bg-slate-900/90 border border-white/10 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold ${pkg.carrier === 'Metfone' ? 'text-rose-400' : 'text-amber-300'}">
+                #${index + 1} • ${escapeHtml(pkg.carrier)}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-toggle-stock="${escapeHtml(pkg.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${pkg.inStock ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border border-rose-500/35'}">
+                  ${pkg.inStock ? 'មានក្នុងស្តុក' : 'អស់ស្តុក'}
+                </button>
+                <button type="button" data-delete-pkg="${escapeHtml(pkg.id)}" class="px-2 py-1 rounded-lg bg-rose-950 text-rose-300 text-[11px] font-bold border border-rose-500/30">
+                  លុប
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-0.5">ប្រព័ន្ធ</label>
+                <select data-edit-field="carrier" data-pkg-id="${escapeHtml(pkg.id)}" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-white/10 text-xs text-white">
+                  <option value="Metfone" ${pkg.carrier === 'Metfone' ? 'selected' : ''}>Metfone</option>
+                  <option value="Cellcard" ${pkg.carrier === 'Cellcard' ? 'selected' : ''}>Cellcard</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-0.5">រយៈពេល</label>
+                <input type="text" data-edit-field="duration" data-pkg-id="${escapeHtml(pkg.id)}" value="${escapeHtml(pkg.duration)}" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-white/10 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-0.5">តម្លៃ</label>
+                <input type="text" data-edit-field="price" data-pkg-id="${escapeHtml(pkg.id)}" value="${escapeHtml(pkg.price)}" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-white/10 text-xs text-cyberCyan font-bold num-tabular" />
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        // បិទ/បើក ស្តុក
+        listEl.querySelectorAll('[data-toggle-stock]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-toggle-stock');
+            const target = state.packages.find((p) => p.id === id);
+            if (target) {
+              target.inStock = !target.inStock;
+              saveState();
+              renderAdminPackagesList();
+              renderPackages();
+              showToast(target.inStock ? '✓ បើកស្តុករួចរាល់' : '✓ បិទស្តុករួចរាល់');
+            }
+          });
+        });
+
+        // លុបកញ្ចប់
+        listEl.querySelectorAll('[data-delete-pkg]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-pkg');
+            state.packages = state.packages.filter((p) => p.id !== id);
+            saveState();
+            renderAdminPackagesList();
+            renderPackages();
+            showToast('🗑️ បានលុបកញ្ចប់រួចរាល់');
+          });
+        });
+
+        // កែប្រែប្រព័ន្ធ រយៈពេល ឬតម្លៃភ្លាមៗ
+        listEl.querySelectorAll('[data-edit-field]').forEach((input) => {
+          input.addEventListener('change', () => {
+            const id = input.getAttribute('data-pkg-id');
+            const field = input.getAttribute('data-edit-field');
+            const target = state.packages.find((p) => p.id === id);
+            if (target && input.value.trim()) {
+              target[field] = input.value.trim();
+              saveState();
+              renderPackages();
+              showToast('✓ បានធ្វើបច្ចុប្បន្នភាពកញ្ចប់');
+            }
+          });
+        });
+      }
+
+      document.getElementById('openAdminBtn').addEventListener('click', openAdminModal);
+      document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+      adminModal.addEventListener('click', (e) => {
+        if (e.target === adminModal) closeAdminModal();
+      });
+
+      document.getElementById('unlockAdminBtn').addEventListener('click', () => {
+        if (adminPinInput.value.trim() === state.adminPin) {
+          isAdminUnlocked = true;
+          adminPinError.textContent = '';
+          showAdminDashboard();
+        } else {
+          adminPinError.textContent = 'លេខកូដសម្ងាត់មិនត្រឹមត្រូវទេ សូមព្យាយាមម្ដងទៀត!';
+        }
+      });
+
+      adminPinInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('unlockAdminBtn').click();
+      });
+
+      // Upload រូបភាព Logo ជា Base64
+      document.getElementById('adminLogoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement('canvas');
+            const maxDim = 240;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxDim) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else if (h >= w && h > maxDim) {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            state.logoUrl = canvas.toDataURL('image/png');
+            document.getElementById('adminLogoUrlInput').value = '';
+            saveState();
+            renderShopBranding();
+            showToast('✓ បានប្ដូររូប Logo ថ្មីរួចរាល់');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('resetDefaultLogoBtn').addEventListener('click', () => {
+        state.logoUrl = '';
+        document.getElementById('adminLogoUrlInput').value = '';
+        saveState();
+        renderShopBranding();
+        showToast('✓ បានដាក់ Logo ដើមវិញ');
+      });
+
+      document.getElementById('saveShopSettingsBtn').addEventListener('click', () => {
+        const nameVal = document.getElementById('adminShopNameInput').value.trim();
+        const subVal = document.getElementById('adminSubtitleInput').value.trim();
+        const tgVal = document.getElementById('adminTgInput').value.trim().replace(/^@+/, '');
+        const urlVal = document.getElementById('adminLogoUrlInput').value.trim();
+        const newPinVal = document.getElementById('adminNewPinInput').value.trim();
+
+        if (nameVal) state.shopName = nameVal;
+        if (subVal) state.shopSubtitle = subVal;
+        if (tgVal) state.telegramUsername = tgVal;
+        if (urlVal) state.logoUrl = urlVal;
+        if (newPinVal) state.adminPin = newPinVal;
+
+        if (saveState()) {
+          renderShopBranding();
+          showToast('✓ បានរក្សាទុកព័ត៌មានហាងរួចរាល់');
+        }
+      });
+
+      // បន្ថែមកញ្ចប់ថ្មី
+      document.getElementById('addPackageBtn').addEventListener('click', () => {
+        const carrier = document.getElementById('newPkgCarrier').value;
+        const duration = document.getElementById('newPkgDuration').value.trim();
+        const price = document.getElementById('newPkgPrice').value.trim();
+        const tag = document.getElementById('newPkgTag').value.trim();
+        const featRaw = document.getElementById('newPkgFeatures').value.trim();
+
+        if (!duration || !price) {
+          showToast('⚠️ សូមបញ្ចូលរយៈពេល និងតម្លៃកញ្ចប់');
+          return;
+        }
+
+        const features = featRaw
+          ? featRaw.split(',').map((s) => s.trim()).filter(Boolean)
+          : ['ល្បឿនលឿន គ្មានដែនកំណត់', 'ជំនួយការបច្ចេកទេស 24/7'];
+
+        state.packages.push({
+          id: 'pkg-' + Date.now(),
+          carrier,
+          duration,
+          price: price.startsWith('$') ? price : `$${price}`,
+          tag,
+          inStock: true,
+          popular: tag.toLowerCase().includes('vip') || tag.includes('ពេញនិយម'),
+          features
+        });
+
+        document.getElementById('newPkgDuration').value = '';
+        document.getElementById('newPkgPrice').value = '';
+        document.getElementById('newPkgTag').value = '';
+        document.getElementById('newPkgFeatures').value = '';
+
+        saveState();
+        renderAdminPackagesList();
+        renderPackages();
+        showToast('✓ បានបន្ថែមកញ្ចប់ថ្មីរួចរាល់');
+      });
+
+      // ចម្លងកូដ HTML ទាំងមូល
+      document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        copyToClipboard(fullHtml, '✓ បានចម្លងកូដ HTML ទាំងមូលរួចរាល់');
+      });
+
+      // កំណត់ទិន្នន័យទៅដើមវិញ
+      document.getElementById('resetAllDefaultBtn').addEventListener('click', () => {
+        state = cloneObj(DEFAULT_STATE);
+        localStorage.removeItem(STORAGE_KEY);
+        renderShopBranding();
+        renderPackages();
+        showAdminDashboard();
+        showToast('↺ បានកំណត់ទិន្នន័យទាំងអស់ទៅដើមវិញ');
+      });
+
+      // ចាប់ផ្ដើមដំណើរការទំព័រ
+      renderShopBranding();
+      renderPackages();
+    })();
+  </script>
+</body>
+</html>
